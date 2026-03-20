@@ -17,6 +17,9 @@ public class Users {
     private Long chatId;
     @Column(name = "username")
     private String name;
+    @ManyToOne
+    @JoinColumn(name = "action")
+    private Session session;
     @OneToMany(mappedBy = "users")
     private List<Transactions> transactions;
 
@@ -58,5 +61,13 @@ public class Users {
 
     public void setTransactions(List<Transactions> transactions) {
         this.transactions = transactions;
+    }
+
+    public Session getSession() {
+        return session;
+    }
+
+    public void setSession(Session session) {
+        this.session = session;
     }
 }

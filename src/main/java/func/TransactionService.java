@@ -1,5 +1,6 @@
 package func;
 
+import jakarta.persistence.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
@@ -26,10 +27,14 @@ public class TransactionService {
             Users user;
 
             if (usersList.isEmpty()) {
-                // Создаем нового пользователя
+                TypedQuery<Session> query1 = entityManager.createQuery(
+                        "Select s FROM Session s WHERE s.name = :name", Session.class).setParameter("name", "Ничего");
+                List<Session> sessions = query1.getResultList();
+                Session session = sessions.getFirst();
                 user = new Users();
                 user.setChatId(chatId);
                 user.setName(username);
+                user.setSession(session);
                 entityManager.persist(user);
                 entityManager.flush();
             } else {
@@ -51,7 +56,7 @@ public class TransactionService {
         }
     }
 
-    public List<Transactions> pickLastTransactions(Long chatId, String variant) {
+    public List<Transactions> pickLastTransactions(Long chatId, String username, String variant) {
         try {
             TypedQuery<Users> query = entityManager.createQuery(
                     "SELECT u FROM Users u WHERE u.chatId = :chatId", Users.class);
@@ -60,7 +65,16 @@ public class TransactionService {
             List<Users> usersList = query.getResultList();
             Users user;
             if (usersList.isEmpty()) {
-                return null;
+                TypedQuery<Session> query1 = entityManager.createQuery(
+                        "Select s FROM Session s WHERE s.name = :name", Session.class).setParameter("name", "Ничего");
+                List<Session> sessions = query1.getResultList();
+                Session session = sessions.getFirst();
+                user = new Users();
+                user.setChatId(chatId);
+                user.setName(username);
+                user.setSession(session);
+                entityManager.persist(user);
+                entityManager.flush();
             }
 
             String hql;
@@ -83,8 +97,8 @@ public class TransactionService {
                         hql = "from Transactions t where t.users.chatId = :userId and t.date between :startDate and :endDate";
                         query1 = entityManager.createQuery(hql, Transactions.class)
                                 .setParameter("userId", chatId)
-                                .setParameter("startDate", LocalDate.now())
-                                .setParameter("endDate", LocalDate.now().plusWeeks(1));
+                                .setParameter("startDate", LocalDate.now().minusWeeks(1))
+                                .setParameter("endDate", LocalDate.now());
                     } catch (Exception e) {
                         throw new RuntimeException("Ошибка с датами", e);
                     }
@@ -95,8 +109,19 @@ public class TransactionService {
                         hql = "from Transactions t where t.users.chatId = :userId and t.date between :startDate and :endDate";
                         query1 = entityManager.createQuery(hql, Transactions.class)
                                 .setParameter("userId", chatId)
-                                .setParameter("startDate", LocalDate.now())
-                                .setParameter("endDate", LocalDate.now().plusMonths(1));
+                                .setParameter("startDate", LocalDate.now().minusMonths(1))
+                                .setParameter("endDate", LocalDate.now());
+                    } catch (Exception e) {
+                        throw new RuntimeException("Ошибка с датами", e);
+                    }
+                }
+                case "year" -> {
+                    try {
+                        hql = "from Transactions t where t.users.chatId = :userId and t.date between :startDate and :endDate";
+                        query1 = entityManager.createQuery(hql, Transactions.class)
+                                .setParameter("userId", chatId)
+                                .setParameter("startDate", LocalDate.now().minusYears(1))
+                                .setParameter("endDate", LocalDate.now());
                     } catch (Exception e) {
                         throw new RuntimeException("Ошибка с датами", e);
                     }
@@ -113,4 +138,40 @@ public class TransactionService {
             return null;
         }
     }
+    public void setASession(Long chatId, String username, String name) {
+        TypedQuery<Users> query = entityManager.createQuery(
+                "SELECT u FROM Users u WHERE u.chatId = :chatId", Users.class);
+        query.setParameter("chatId", chatId);
+
+        List<Users> usersList = query.getResultList();
+        Users user;
+
+
+        TypedQuery<Session> query1 = entityManager.createQuery(
+                "Select s FROM Session s WHERE s.name = :name", Session.class).setParameter("name", name);
+        List<Session> sessions = query1.getResultList();
+        Session session = sessions.getFirst();
+        if (usersList.isEmpty()) {
+            user = new Users();
+            user.setChatId(chatId);
+            user.setName(username);
+            user.setSession(session);
+            entityManager.persist(user);
+            entityManager.flush();
+        } else {
+            user = usersList.getFirst();
+            user.setSession(session);
+        }
+    }
+    public String checkSession(Long chatId) {
+        TypedQuery<Users> query = entityManager.createQuery(
+                "SELECT u FROM Users u WHERE u.chatId = :chatId", Users.class);
+        query.setParameter("chatId", chatId);
+
+        List<Users> usersList = query.getResultList();
+        Users user = usersList.getFirst();
+        Session session = user.getSession();
+        return session.getName();
+    }
+
 }

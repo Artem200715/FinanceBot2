@@ -42,11 +42,10 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
                 sendMessage(chatId, "Приветствую, этот бот лишь тестировочный, разработчик только учится работать с базой данных, так что сильно много ожидать от этого бота не стоит, для добавления операции впишите команду /add");
                 transactionService.setASession(chatId, username, "Ничего");
             } else if (messageText.equals("/help")) {
-                sendMessage(chatId, """
-                    /start - для начального сообщения
-                    /add - для добавления операции
-                    /delete - для удаления дня
-                    /stats - для отображения операций за месяц""");
+                sendMessage(chatId, "/start - для начального сообщения\n" +
+                                    "/add - для добавления операции\n" +
+                                    "/delete - для удаления дня\n" +
+                                    "/stats - для отображения операций за месяц");
                 transactionService.setASession(chatId, username, "Ничего");
             } else if (messageText.equals("/add")) {
                 if (transactionService.checkSession(chatId).equals("Добавление")) {

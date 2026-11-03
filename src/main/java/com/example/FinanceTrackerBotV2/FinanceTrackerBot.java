@@ -11,7 +11,7 @@ public class FinanceTrackerBot implements SpringLongPollingBot {
     @Value("${bot-token}")
     private String token;
 
-    public FinanceTrackerBot(UpdateConsumer updateConsumer, String[] hotel) {
+    public FinanceTrackerBot(UpdateConsumer updateConsumer) {
         this.updateConsumer = updateConsumer;
     }
 
